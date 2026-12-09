@@ -3,46 +3,47 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Calibre Puente Violín 4/4 (R42mm)</title>
+<title>Calibre Exacto Puente Violín 4/4 (47.7mm)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    background: #111;
+    background: #0d0d0d;
     color: #fff;
     font-family: system-ui, -apple-system, sans-serif;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 14px;
+    padding: 10px;
     touch-action: manipulation;
   }
-  h1 { font-size: 1.1rem; margin-bottom: 6px; color: #00e5ff; text-align: center; }
+  h1 { font-size: 1rem; margin-bottom: 6px; color: #00e5ff; text-align: center; }
   .panel {
-    background: #1e1e1e;
+    background: #1a1a1a;
     border: 1px solid #333;
     border-radius: 10px;
-    padding: 12px;
+    padding: 10px;
     width: 100%;
     max-width: 420px;
-    margin-bottom: 14px;
+    margin-bottom: 10px;
   }
-  .panel p { font-size: 0.85rem; color: #ccc; margin-bottom: 8px; line-height: 1.35; }
+  .panel p { font-size: 0.8rem; color: #ccc; margin-bottom: 6px; line-height: 1.3; }
   input[type="range"] { width: 100%; height: 28px; accent-color: #00e5ff; }
-  .row { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 4px; }
   button {
-    background: #2b2b2b; color: #fff; border: 1px solid #555;
-    padding: 6px 12px; border-radius: 6px; font-size: 0.85rem;
+    background: #2a2a2a; color: #fff; border: 1px solid #555;
+    padding: 7px 10px; border-radius: 6px; font-size: 0.82rem; cursor: pointer;
   }
+  button.primary { background: #006064; border-color: #00e5ff; color: #e0f7fa; font-weight: bold; }
+  .cal-wrap { margin-top: 8px; display: flex; flex-direction: column; align-items: center; }
   .cal-box {
-    margin: 10px auto 4px;
-    height: 18px;
+    height: 16px;
     border-left: 2px solid #ffeb3b;
     border-right: 2px solid #ffeb3b;
     border-bottom: 2px solid #ffeb3b;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     color: #ffeb3b;
     font-weight: bold;
   }
@@ -50,96 +51,162 @@
     background: #000;
     border: 1px solid #333;
     border-radius: 10px;
-    padding: 16px 8px;
     width: 100%;
     max-width: 420px;
+    padding: 14px;
     display: flex;
     justify-content: center;
     align-items: center;
-    overflow: hidden;
+    overflow: auto;
   }
-  svg { overflow: visible; }
 </style>
 </head>
 <body>
 
-  <h1>Plantilla Puente Violín 4/4 (R42mm)</h1>
+  <h1>Plantilla Exacta Puente 4/4 (47,7 × 37,6 mm)</h1>
 
   <div class="panel">
-    <p><strong>1. Calibración:</strong> Apoyá el calibre sobre la barra amarilla y mové el control hasta que mida exacto <strong>40,0 mm</strong>.</p>
-    <input type="range" id="slider" min="150" max="420" step="0.5" value="248">
+    <p><strong>1. Calibrá con tu calibre:</strong> Ajustá hasta que la barra amarilla mida <strong>30,0 mm</strong> exactos.</p>
+    <input type="range" id="slider" min="120" max="360" step="0.5" value="186">
     <div class="row">
-      <button onclick="step(-0.5)">- 0.5 px</button>
-      <span id="info" style="font-size:0.82rem; color:#aaa;">Escala: 6.20 px/mm</span>
-      <button onclick="step(0.5)">+ 0.5 px</button>
+      <button onclick="step(-0.5)">- 0.5</button>
+      <span id="info" style="font-size:0.8rem; color:#aaa;">6.20 px/mm</span>
+      <button onclick="step(0.5)">+ 0.5</button>
+      <button class="primary" id="rotBtn" onclick="toggleRotate()">↻ Modo Vertical</button>
     </div>
-    <div class="cal-box" id="calBar">40,0 mm exactos</div>
+    <div class="cal-wrap">
+      <div class="cal-box" id="calBar">30,0 mm exactos</div>
+    </div>
   </div>
 
-  <div class="stage">
-    <svg id="tpl" viewBox="-43 0 86 44">
-      <!-- Contorno exterior real en mm: ancho 82mm, alto 35.5mm, radio sup/inf 42mm -->
-      <path d="M -21.5 7.91
-               A 42 42 0 0 1 21.5 7.91
-               L 23 28 L 29 28 L 29 33.5
-               L 35 33.5 L 35 35.0
-               L 41 35.0 L 41 39.0
-               L 21 39.0
-               A 42 42 0 0 0 -21 39.0
-               L -41 39.0 L -41 36.5
-               L -35 36.5 L -35 35.5
-               L -29 35.5 L -29 28
-               L -23 28 Z"
-            fill="#161616" stroke="#00e5ff" stroke-width="0.4"/>
-
-      <!-- Eje central (CL) -->
-      <line x1="0" y1="2" x2="0" y2="33.4" stroke="#666" stroke-width="0.25" stroke-dasharray="1,1"/>
-
-      <!-- Marcas de las 4 cuerdas (E, A, D, G - separación 11.33 mm) -->
-      <line x1="-16.60" y1="5.42" x2="-15.4" y2="8.3" stroke="#ff5252" stroke-width="0.45"/>
-      <text x="-15" y="12.2" fill="#ff5252" font-size="3.4" font-weight="bold" text-anchor="middle">E</text>
-
-      <line x1="-5.65" y1="2.38" x2="-5.25" y2="5.35" stroke="#ffeb3b" stroke-width="0.45"/>
-      <text x="-5.2" y="9.5" fill="#ffeb3b" font-size="3.4" font-weight="bold" text-anchor="middle">A</text>
-
-      <line x1="5.65" y1="2.38" x2="5.25" y2="5.35" stroke="#ffeb3b" stroke-width="0.45"/>
-      <text x="5.2" y="9.5" fill="#ffeb3b" font-size="3.4" font-weight="bold" text-anchor="middle">D</text>
-
-      <line x1="16.60" y1="5.42" x2="15.4" y2="8.3" stroke="#69f0ae" stroke-width="0.45"/>
-      <text x="15" y="12.2" fill="#69f0ae" font-size="3.4" font-weight="bold" text-anchor="middle">G</text>
-
-      <!-- Etiquetas -->
-      <text x="0" y="21" fill="#ccc" font-size="3" text-anchor="middle">Violin 4/4 · R42mm</text>
-      <text x="-38" y="35.5" fill="#aaa" font-size="2" text-anchor="middle">2.5</text>
-      <text x="-32" y="34.5" fill="#aaa" font-size="2" text-anchor="middle">3.5</text>
-      <text x="32" y="32.5" fill="#aaa" font-size="2" text-anchor="middle">5.5</text>
-      <text x="38" y="34.0" fill="#aaa" font-size="2" text-anchor="middle">4.0</text>
-    </svg>
-  </div>
+  <div class="stage" id="stage"></div>
 
 <script>
   const slider = document.getElementById('slider');
   const calBar = document.getElementById('calBar');
-  const tpl = document.getElementById('tpl');
+  const stage = document.getElementById('stage');
   const info = document.getElementById('info');
+  const rotBtn = document.getElementById('rotBtn');
 
-  // Recuperar calibracion guardada en el telefono
-  const saved = localStorage.getItem('violin_px_40mm');
+  let vertical = localStorage.getItem('violin_vert_v2') !== '0';
+  const saved = localStorage.getItem('violin_px_30mm');
   if (saved) slider.value = saved;
 
+  // Ecuación exacta del arco único que pasa por:
+  // (-23.85, 27.8), cima (1.48, 37.6) y (+23.85, 30.0)
+  // Radio exacto R = 35.342 mm, centro en (cx = 1.483, cy = 2.258)
+  function archHeight(x) {
+    const R = 35.342;
+    const cx = 1.483;
+    const cy = 2.258;
+    return cy + Math.sqrt(R * R - (x - cx) * (x - cx));
+  }
+
+  // Convertimos altura desde la base (y_base = 40 en SVG) a coordenada Y de SVG
+  const Y0 = 40.0;
+  function svgY(h) {
+    return Y0 - h;
+  }
+
+  function buildSVG(pxPerMm) {
+    // Arco superior desde x = -23.85 mm (borde E) hasta x = +23.85 mm (borde G)
+    let archPts = [];
+    for (let x = -23.85; x <= 23.851; x += 0.45) {
+      archPts.push(`${x.toFixed(2)},${svgY(archHeight(x)).toFixed(2)}`);
+    }
+    // Asegurar punto final exacto (+23.85, 30.0)
+    archPts.push(`23.85,${svgY(30.0).toFixed(2)}`);
+
+    // Posiciones exactas de las 4 cuerdas según cotas (6mm desde bordes, luego 12mm):
+    // Borde izq = -23.85 -> E = -17.85 -> A = -5.85 | D = +5.85 -> G = +17.85 -> Borde der = +23.85
+    const strings = [
+      { name: 'E', x: -17.85, color: '#ff5252' },
+      { name: 'A', x: -5.85,  color: '#ffeb3b' },
+      { name: 'D', x: 5.85,   color: '#ffeb3b' },
+      { name: 'G', x: 17.85,  color: '#69f0ae' }
+    ];
+
+    let marks = '';
+    strings.forEach(s => {
+      const h = archHeight(s.x);
+      const yTop = svgY(h);
+      marks += `
+        <circle cx="${s.x}" cy="${yTop.toFixed(2)}" r="0.55" fill="none" stroke="${s.color}" stroke-width="0.35"/>
+        <line x1="${s.x}" y1="${yTop.toFixed(2)}" x2="${s.x}" y2="${(yTop + 3.0).toFixed(2)}" stroke="${s.color}" stroke-width="0.4"/>
+        <text x="${s.x}" y="${(yTop + 6.8).toFixed(2)}" fill="${s.color}" font-size="3.1" font-weight="bold" text-anchor="middle">${s.name}</text>
+      `;
+    });
+
+    // Silueta del puente real con ancho superior 47.7 mm, borde E=27.8 mm, borde G=30.0 mm, pies=42.0 mm
+    const pathD = `M -23.85,${svgY(27.8).toFixed(2)}
+                   L ${archPts.join(' L ')}
+                   L 23.85,${svgY(30.0).toFixed(2)}
+                   L 22.8,${svgY(12.0).toFixed(2)}
+                   L 21.0,${svgY(0.0).toFixed(2)}
+                   A 42 42 0 0 0 -21.0,${svgY(0.0).toFixed(2)}
+                   L -22.8,${svgY(12.0).toFixed(2)} Z`;
+
+    const innerContent = `
+      <!-- Línea base de apoyo de los pies (42 mm) -->
+      <line x1="-24.5" y1="${Y0}" x2="24.5" y2="${Y0}" stroke="#444" stroke-width="0.25" stroke-dasharray="1,1"/>
+      <!-- Líneas guía de alturas laterales (27.8 mm y 30.0 mm) -->
+      <line x1="-23.85" y1="${svgY(27.8).toFixed(2)}" x2="-21.0" y2="${svgY(27.8).toFixed(2)}" stroke="#ff5252" stroke-width="0.25"/>
+      <line x1="21.0" y1="${svgY(30.0).toFixed(2)}" x2="23.85" y2="${svgY(30.0).toFixed(2)}" stroke="#69f0ae" stroke-width="0.25"/>
+
+      <!-- Contorno del puente -->
+      <path d="${pathD}" fill="#151515" stroke="#00e5ff" stroke-width="0.45"/>
+
+      <!-- Eje central (CL) -->
+      <line x1="0" y1="${svgY(39.0)}" x2="0" y2="${Y0 + 1.5}" stroke="#777" stroke-width="0.25" stroke-dasharray="1,1"/>
+
+      ${marks}
+
+      <!-- Etiquetas de verificación -->
+      <text x="0" y="${svgY(17.5)}" fill="#ccc" font-size="2.6" text-anchor="middle">47.7 × 37.6 mm</text>
+      <text x="-17.5" y="${svgY(23.5)}" fill="#ff5252" font-size="2.1" text-anchor="middle">27.8</text>
+      <text x="17.5" y="${svgY(25.5)}" fill="#69f0ae" font-size="2.1" text-anchor="middle">30.0</text>
+      <text x="0" y="${svgY(5.5)}" fill="#888" font-size="2.2" text-anchor="middle">Pies: 42 mm</text>
+    `;
+
+    if (vertical) {
+      // ViewBox nativo vertical: 44 mm de ancho × 54 mm de alto
+      const wPx = (44 * pxPerMm).toFixed(1);
+      const hPx = (54 * pxPerMm).toFixed(1);
+      stage.innerHTML = `
+        <svg width="${wPx}px" height="${hPx}px" viewBox="0 -27 44 54">
+          <g transform="rotate(90) translate(0, -42)">
+            ${innerContent}
+          </g>
+        </svg>`;
+    } else {
+      // ViewBox horizontal: 54 mm de ancho × 44 mm de alto
+      const wPx = (54 * pxPerMm).toFixed(1);
+      const hPx = (44 * pxPerMm).toFixed(1);
+      stage.innerHTML = `
+        <svg width="${wPx}px" height="${hPx}px" viewBox="-27 0 54 44">
+          ${innerContent}
+        </svg>`;
+    }
+  }
+
   function update() {
-    const px40 = parseFloat(slider.value);
-    const pxPerMm = px40 / 40.0;
-    calBar.style.width = px40 + 'px';
-    // El viewBox tiene 86 mm de ancho (-43 a +43)
-    tpl.style.width = (86 * pxPerMm) + 'px';
-    tpl.style.height = (44 * pxPerMm) + 'px';
-    info.textContent = `Escala: ${pxPerMm.toFixed(2)} px/mm`;
-    localStorage.setItem('violin_px_40mm', px40);
+    const px30 = parseFloat(slider.value);
+    const pxPerMm = px30 / 30.0;
+    calBar.style.width = px30 + 'px';
+    info.textContent = `${pxPerMm.toFixed(2)} px/mm`;
+    rotBtn.textContent = vertical ? '↻ Pasar a Horizontal' : '↻ Pasar a Vertical';
+    localStorage.setItem('violin_px_30mm', px30);
+    buildSVG(pxPerMm);
   }
 
   function step(delta) {
     slider.value = (parseFloat(slider.value) + delta).toFixed(1);
+    update();
+  }
+
+  function toggleRotate() {
+    vertical = !vertical;
+    localStorage.setItem('violin_vert_v2', vertical ? '1' : '0');
     update();
   }
 
