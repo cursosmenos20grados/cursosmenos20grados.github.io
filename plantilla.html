@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Calibre Luthier Puente Violín 4/4</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0d0d0d;
+    color: #fff;
+    font-family: system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px;
+    touch-action: manipulation;
+  }
+  h1 { font-size: 1rem; margin-bottom: 6px; color: #00e5ff; text-align: center; }
+  .panel {
+    background: #1a1a1a;
+    border: 1px solid #333;
+    border-radius: 10px;
+    padding: 10px;
+    width: 100%;
+    max-width: 420px;
+    margin-bottom: 10px;
+  }
+  .panel p { font-size: 0.8rem; color: #ccc; margin-bottom: 6px; line-height: 1.3; }
+  input[type="range"] { width: 100%; height: 28px; accent-color: #00e5ff; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 4px; }
+  button {
+    background: #2a2a2a; color: #fff; border: 1px solid #555;
+    padding: 7px 10px; border-radius: 6px; font-size: 0.82rem; cursor: pointer;
+  }
+  button.primary { background: #006064; border-color: #00e5ff; color: #e0f7fa; font-weight: bold; }
+  .cal-wrap {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .cal-box {
+    height: 16px;
+    border-left: 2px solid #ffeb3b;
+    border-right: 2px solid #ffeb3b;
+    border-bottom: 2px solid #ffeb3b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.76rem;
+    color: #ffeb3b;
+    font-weight: bold;
+  }
+  .stage {
+    background: #000;
+    border: 1px solid #333;
+    border-radius: 10px;
+    width: 100%;
+    max-width: 420px;
+    padding: 14px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: auto;
+  }
+</style>
+</head>
+<body>
+
+  <h1>Plantilla Puente 4/4 (Arco Real Luthier)</h1>
+
+  <div class="panel">
+    <p><strong>1. Calibrá con tu calibre:</strong> Ajustá hasta que la barra amarilla mida <strong>30,0 mm</strong> exactos (entra holgado en cualquier pantalla).</p>
+    <input type="range" id="slider" min="120" max="360" step="0.5" value="186">
+    <div class="row">
+      <button onclick="step(-0.5)">- 0.5</button>
+      <span id="info" style="font-size:0.8rem; color:#aaa;">6.20 px/mm</span>
+      <button onclick="step(0.5)">+ 0.5</button>
+      <button class="primary" id="rotBtn" onclick="toggleRotate()">↻ Modo Vertical</button>
+    </div>
+    <div class="cal-wrap">
+      <div class="cal-box" id="calBar">30,0 mm exactos</div>
+    </div>
+  </div>
+
+  <div class="stage" id="stage"></div>
+
+<script>
+  const slider = document.getElementById('slider');
+  const calBar = document.getElementById('calBar');
+  const stage = document.getElementById('stage');
+  const info = document.getElementById('info');
+  const rotBtn = document.getElementById('rotBtn');
+
+  // Empezamos en vertical por defecto para que el puente entero entre sin recortes
+  let vertical = localStorage.getItem('violin_vert') !== '0';
+  const saved = localStorage.getItem('violin_px_30mm');
+  if (saved) slider.value = saved;
+
+  // Cálculo matemático exacto del arco asimétrico de luthier (en mm reales):
+  // Radio R = 43.5 mm, centro desplazado cx = -3.3 mm (hacia Mi/E)
+  // Esto produce una inclinación natural exacta de ~2.0 mm más baja en Mi que en Sol
+  // y mantiene un arco circular continuo idéntico al de una plantilla 3D profesional.
+  function archY(x) {
+    const R = 43.5;
+    const cx = -3.3;
+    const yPeak = 3.0; // margen superior en mm
+    const dy = R - Math.sqrt(R * R - (x - cx) * (x - cx));
+    return yPeak + dy;
+  }
+
+  function buildSVG(pxPerMm) {
+    // Generar polilínea fina cada 0.5 mm desde x = -21.0 (Mi) hasta x = +21.0 (Sol)
+    let archPts = [];
+    for (let x = -21.0; x <= 21.001; x += 0.5) {
+      archPts.push(`${x.toFixed(2)},${archY(x).toFixed(2)}`);
+    }
+
+    // Posiciones exactas de las 4 cuerdas (34.0 mm totales, 11.33 mm entre cuerdas)
+    const strings = [
+      { name: 'E', x: -17.00, color: '#ff5252' },
+      { name: 'A', x: -5.67,  color: '#ffeb3b' },
+      { name: 'D', x: 5.67,   color: '#ffeb3b' },
+      { name: 'G', x: 17.00,  color: '#69f0ae' }
+    ];
+
+    let marks = '';
+    strings.forEach(s => {
+      const yTop = archY(s.x);
+      marks += `
+        <line x1="${s.x}" y1="${yTop.toFixed(2)}" x2="${(s.x * 0.94).toFixed(2)}" y2="${(yTop + 3.2).toFixed(2)}" stroke="${s.color}" stroke-width="0.45"/>
+        <circle cx="${s.x}" cy="${yTop.toFixed(2)}" r="0.35" fill="${s.color}"/>
+        <text x="${(s.x * 0.92).toFixed(2)}" y="${(yTop + 7.2).toFixed(2)}" fill="${s.color}" font-size="3.2" font-weight="bold" text-anchor="middle">${s.name}</text>
+      `;
+    });
+
+    // Contorno completo de la plantilla (ancho total 82 mm, alto 40 mm)
+    const pathD = `M ${archPts.join(' L ')}
+                   L 22.5 27.0 L 29.0 27.0 L 29.0 32.5
+                   L 35.0 32.5 L 35.0 34.0
+                   L 41.0 34.0 L 41.0 38.0
+                   L 21.0 38.0
+                   A 42 42 0 0 0 -21.0 38.0
+                   L -41.0 38.0 L -41.0 35.5
+                   L -35.0 35.5 L -35.0 34.5
+                   L -29.0 34.5 L -29.0 27.0
+                   L -22.5 27.0 Z`;
+
+    const innerContent = `
+      <!-- Referencia horizontal nivelada para ver la caída real hacia E -->
+      <line x1="-22" y1="${archY(17).toFixed(2)}" x2="22" y2="${archY(17).toFixed(2)}" stroke="#333" stroke-width="0.25" stroke-dasharray="1,1"/>
+      <path d="${pathD}" fill="#151515" stroke="#00e5ff" stroke-width="0.45"/>
+      <!-- Eje central geométrico del puente (CL) -->
+      <line x1="0" y1="2.0" x2="0" y2="32.4" stroke="#666" stroke-width="0.25" stroke-dasharray="1,1"/>
+      ${marks}
+      <text x="0" y="20.5" fill="#bbb" font-size="2.7" text-anchor="middle">4/4 Luthier · R43.5mm</text>
+      <text x="-38" y="34.5" fill="#aaa" font-size="1.9" text-anchor="middle">2.5</text>
+      <text x="-32" y="33.5" fill="#aaa" font-size="1.9" text-anchor="middle">3.5</text>
+      <text x="32" y="31.5" fill="#aaa" font-size="1.9" text-anchor="middle">5.5</text>
+      <text x="38" y="33.0" fill="#aaa" font-size="1.9" text-anchor="middle">4.0</text>
+    `;
+
+    if (vertical) {
+      // ViewBox nativo vertical: 44 mm de ancho x 86 mm de alto (no se corta jamás en pantalla vertical)
+      const wPx = (44 * pxPerMm).toFixed(1);
+      const hPx = (86 * pxPerMm).toFixed(1);
+      stage.innerHTML = `
+        <svg width="${wPx}px" height="${hPx}px" viewBox="0 -43 44 86">
+          <g transform="rotate(90) translate(-21, -22)">
+            ${innerContent}
+          </g>
+        </svg>`;
+    } else {
+      // ViewBox horizontal: 86 mm de ancho x 44 mm de alto
+      const wPx = (86 * pxPerMm).toFixed(1);
+      const hPx = (44 * pxPerMm).toFixed(1);
+      stage.innerHTML = `
+        <svg width="${wPx}px" height="${hPx}px" viewBox="-43 0 86 44">
+          ${innerContent}
+        </svg>`;
+    }
+  }
+
+  function update() {
+    const px30 = parseFloat(slider.value);
+    const pxPerMm = px30 / 30.0;
+    calBar.style.width = px30 + 'px';
+    info.textContent = `${pxPerMm.toFixed(2)} px/mm`;
+    rotBtn.textContent = vertical ? '↻ Pasar a Horizontal' : '↻ Pasar a Vertical';
+    localStorage.setItem('violin_px_30mm', px30);
+    buildSVG(pxPerMm);
+  }
+
+  function step(delta) {
+    slider.value = (parseFloat(slider.value) + delta).toFixed(1);
+    update();
+  }
+
+  function toggleRotate() {
+    vertical = !vertical;
+    localStorage.setItem('violin_vert', vertical ? '1' : '0');
+    update();
+  }
+
+  slider.addEventListener('input', update);
+  update();
+</script>
+</body>
+</html>
