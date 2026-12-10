@@ -17,6 +17,16 @@
     touch-action: manipulation;
     line-height: 1.45;
   }
+  body.locked {
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  body.locked .panel-controls {
+    opacity: 0.35;
+    pointer-events: none;
+  }
   header {
     width: 100%;
     max-width: 440px;
@@ -46,6 +56,13 @@
   }
   button:active { transform: scale(0.98); }
   button.primary { background: #006064; border-color: #00e5ff; color: #e0f7fa; font-weight: 700; }
+  button.lock-btn {
+    background: #1a237e; border-color: #536dfe; color: #e8eaf6;
+    font-weight: 700; width: 100%; margin-top: 8px;
+  }
+  button.lock-btn.is-locked {
+    background: #b71c1c; border-color: #ff5252; color: #ffebee;
+  }
   button.share { background: #1b5e20; border-color: #4caf50; color: #e8f5e9; width: 100%; margin-top: 8px; font-weight: 600; }
 
   .cal-wrap { margin-top: 10px; display: flex; flex-direction: column; align-items: center; }
@@ -64,7 +81,7 @@
 
   .stage {
     background: #000;
-    border: 1px solid #2e2e2e;
+    border: 2px solid #004d40;
     border-radius: 12px;
     width: 100%;
     max-width: 440px;
@@ -74,9 +91,13 @@
     justify-content: center;
     align-items: center;
     overflow: auto;
+    transition: border-color 0.2s ease;
+  }
+  body.locked .stage {
+    border-color: #ff5252;
+    box-shadow: 0 0 0 2px rgba(255, 82, 82, 0.25);
   }
 
-  /* Guía de uso integrada */
   .guide h2 { font-size: 1rem; color: #00e5ff; margin-bottom: 8px; }
   .guide h3 { font-size: 0.9rem; color: #ffeb3b; margin: 10px 0 4px; }
   .guide ol, .guide ul { padding-left: 18px; font-size: 0.85rem; color: #d6d6d6; }
@@ -106,35 +127,39 @@
   </header>
 
   <div class="card">
-    <p><strong>Paso 1 · Calibrar pantalla:</strong> Medí con calibre o regla sobre la barra amarilla y mové el deslizador hasta lograr <strong>30,0 mm exactos</strong>.</p>
-    <input type="range" id="slider" min="120" max="360" step="0.5" value="186">
-    <div class="row">
-      <button onclick="step(-0.5)">- 0.5</button>
-      <span id="info" style="font-size:0.82rem; color:#aaa;">6.20 px/mm</span>
-      <button onclick="step(0.5)">+ 0.5</button>
-      <button class="primary" id="rotBtn" onclick="toggleRotate()">↻ Modo Vertical</button>
+    <div class="panel-controls">
+      <p><strong>Paso 1 · Calibrar pantalla:</strong> Medí con calibre o regla sobre la barra amarilla y mové el deslizador hasta lograr <strong>30,0 mm exactos</strong>.</p>
+      <input type="range" id="slider" min="120" max="360" step="0.5" value="186">
+      <div class="row">
+        <button onclick="step(-0.5)">- 0.5</button>
+        <span id="info" style="font-size:0.82rem; color:#aaa;">6.20 px/mm</span>
+        <button onclick="step(0.5)">+ 0.5</button>
+        <button class="primary" id="rotBtn" onclick="toggleRotate()">↻ Modo Vertical</button>
+      </div>
+      <div class="cal-wrap">
+        <div class="cal-box" id="calBar">30,0 mm exactos</div>
+      </div>
     </div>
-    <div class="cal-wrap">
-      <div class="cal-box" id="calBar">30,0 mm exactos</div>
-    </div>
+
+    <button class="lock-btn" id="lockBtn" onclick="toggleLock()">🔒 Bloquear pantalla para calcar</button>
   </div>
 
   <div class="stage" id="stage"></div>
 
-  <div class="card guide">
+  <div class="card guide panel-controls">
     <h2>Guía rápida de uso</h2>
 
     <h3>1. Calibración (se hace una sola vez)</h3>
     <ol>
-      <li>Subí el brillo de la pantalla al máximo para ver bien las líneas a través del borde del puente.</li>
+      <li>Subí el brillo de la pantalla al máximo para ver bien las líneas a través del papel de calcar y el puente.</li>
       <li>Apoyá un calibre (o regla milimetrada) sobre la barra amarilla y ajustá con los botones <strong>- 0.5 / + 0.5</strong> hasta que mida <strong>30,0 mm</strong>. La medida queda guardada automáticamente en tu navegador.</li>
       <li>Si la plantilla queda muy cerca de los bordes laterales, tocá <strong>↻ Modo Vertical</strong> para aprovechar todo el largo de la pantalla.</li>
     </ol>
 
-    <h3>2. Cómo controlar y marcar el puente</h3>
+    <h3>2. Cómo calcar o controlar el puente</h3>
     <ol>
-      <li><strong>Protegé el vidrio:</strong> Colocá un film transparente o papel de calcar fino sobre la pantalla antes de apoyar la madera.</li>
-      <li><strong>Alineá la base:</strong> Apoyá los pies del puente sobre la línea punteada inferior (ancho de pies: <strong>42,0 mm</strong>) haciendo coincidir el centro con la línea vertical.</li>
+      <li><strong>Bloqueá la pantalla:</strong> Tocá <strong>🔒 Bloquear pantalla para calcar</strong> antes de apoyar el papel o el puente para que no se mueva ni cambie el zoom.</li>
+      <li><strong>Alineá la base y el centro:</strong> Usá las líneas celestes del pie (<strong>42,0 mm</strong>) y del eje central para ubicar el papel o el puente sin perder la referencia.</li>
       <li><strong>Verificá las alturas laterales:</strong>
         <ul>
           <li>El hombro izquierdo <span class="badge b-e">Cuerda Mi (E)</span> debe coincidir con el vértice de <strong>27,8 mm</strong>.</li>
@@ -142,7 +167,7 @@
           <li>La cresta superior del arco alcanza los <strong>37,6 mm</strong> de altura total.</li>
         </ul>
       </li>
-      <li><strong>Marcá las 4 cuerdas:</strong> Con un lápiz mecánico fino (0,5 mm), transferí la posición de los cuatro circulitos (<strong>E - A - D - G</strong>) sobre la corona del puente.</li>
+      <li><strong>Marcá las 4 cuerdas:</strong> Transferí la posición de los cuatro circulitos (<strong>E - A - D - G</strong>) sobre el calco o la corona del puente.</li>
       <li><strong>Evitá el error de ángulo:</strong> Mirá siempre bien perpendicular desde arriba (a 90° respecto de la pantalla) para que el espesor del vidrio no desplace visualmente las líneas.</li>
     </ol>
 
@@ -167,12 +192,13 @@
   const stage = document.getElementById('stage');
   const info = document.getElementById('info');
   const rotBtn = document.getElementById('rotBtn');
+  const lockBtn = document.getElementById('lockBtn');
 
   let vertical = localStorage.getItem('violin_vert_v2') !== '0';
+  let locked = false;
   const saved = localStorage.getItem('violin_px_30mm');
   if (saved) slider.value = saved;
 
-  // Ecuación exacta del arco único que pasa por (-23.85, 27.8), cima (1.483, 37.6) y (+23.85, 30.0)
   function archHeight(x) {
     const R = 35.342;
     const cx = 1.483;
@@ -217,16 +243,25 @@
                    L -22.8,${svgY(12.0).toFixed(2)} Z`;
 
     const innerContent = `
-      <line x1="-24.5" y1="${Y0}" x2="24.5" y2="${Y0}" stroke="#444" stroke-width="0.25" stroke-dasharray="1,1"/>
-      <line x1="-23.85" y1="${svgY(27.8).toFixed(2)}" x2="-21.0" y2="${svgY(27.8).toFixed(2)}" stroke="#ff5252" stroke-width="0.25"/>
-      <line x1="21.0" y1="${svgY(30.0).toFixed(2)}" x2="23.85" y2="${svgY(30.0).toFixed(2)}" stroke="#69f0ae" stroke-width="0.25"/>
-      <path d="${pathD}" fill="#151515" stroke="#00e5ff" stroke-width="0.45"/>
-      <line x1="0" y1="${svgY(39.0)}" x2="0" y2="${Y0 + 1.5}" stroke="#777" stroke-width="0.25" stroke-dasharray="1,1"/>
+      <!-- Línea base de apoyo de los pies (42 mm) en azul celeste bien visible -->
+      <line x1="-25.5" y1="${Y0}" x2="25.5" y2="${Y0}" stroke="#00e5ff" stroke-width="0.55" stroke-dasharray="1.8,1"/>
+      <!-- Líneas guía de alturas laterales (27.8 mm y 30.0 mm) en azul celeste -->
+      <line x1="-24.5" y1="${svgY(27.8).toFixed(2)}" x2="-21.0" y2="${svgY(27.8).toFixed(2)}" stroke="#00e5ff" stroke-width="0.5"/>
+      <line x1="21.0" y1="${svgY(30.0).toFixed(2)}" x2="24.5" y2="${svgY(30.0).toFixed(2)}" stroke="#00e5ff" stroke-width="0.5"/>
+
+      <!-- Contorno del puente -->
+      <path d="${pathD}" fill="#151515" stroke="#00e5ff" stroke-width="0.55"/>
+
+      <!-- Eje central (CL) en azul celeste bien marcado -->
+      <line x1="0" y1="${svgY(39.5)}" x2="0" y2="${Y0 + 2.5}" stroke="#00e5ff" stroke-width="0.55" stroke-dasharray="1.8,1"/>
+
       ${marks}
+
+      <!-- Etiquetas de verificación -->
       <text x="0" y="${svgY(17.5)}" fill="#ccc" font-size="2.6" text-anchor="middle">47.7 × 37.6 mm</text>
       <text x="-17.5" y="${svgY(23.5)}" fill="#ff5252" font-size="2.1" text-anchor="middle">27.8</text>
       <text x="17.5" y="${svgY(25.5)}" fill="#69f0ae" font-size="2.1" text-anchor="middle">30.0</text>
-      <text x="0" y="${svgY(5.5)}" fill="#888" font-size="2.2" text-anchor="middle">Pies: 42 mm</text>
+      <text x="0" y="${svgY(5.5)}" fill="#00e5ff" font-size="2.3" font-weight="bold" text-anchor="middle">Pies: 42 mm</text>
     `;
 
     if (vertical) {
@@ -267,6 +302,19 @@
     vertical = !vertical;
     localStorage.setItem('violin_vert_v2', vertical ? '1' : '0');
     update();
+  }
+
+  function toggleLock() {
+    locked = !locked;
+    document.body.classList.toggle('locked', locked);
+    if (locked) {
+      lockBtn.classList.add('is-locked');
+      lockBtn.textContent = '🔓 Desbloquear pantalla';
+      stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      lockBtn.classList.remove('is-locked');
+      lockBtn.textContent = '🔒 Bloquear pantalla para calcar';
+    }
   }
 
   function shareTool() {
